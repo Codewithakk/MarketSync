@@ -482,7 +482,7 @@ export const heroSlides = [
       <>
         Discover unbeatable deals on electronics, fashion, and more.
         <br />
-        Enjoy secure payments, fast delivery, and 24/7 support at Buyno.
+        Enjoy secure payments, fast delivery, and 24/7 support at MarketSync.
       </>
     ),
     btn: "Start Shopping",

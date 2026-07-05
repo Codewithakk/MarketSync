@@ -1,6 +1,6 @@
-# Buyno
+# MarketSync
 
-**Buyno** is a modern full-stack multivendor e-commerce web application with real-time features, robust admin control, and smooth user/seller experiences.
+**MarketSync** is a modern full-stack multivendor e-commerce web application with real-time features, robust admin control, and smooth user/seller experiences.
 
 ## Technologies Used
 
@@ -92,8 +92,8 @@ socket/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/ahadalireach/buyno.git
-cd buyno
+git clone https://github.com/Codewithakk/MarketSync.git
+cd MarketSync
 ```
 
 `Unzip the File`
