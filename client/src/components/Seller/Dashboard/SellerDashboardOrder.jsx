@@ -111,7 +111,7 @@ const SellerDashboardOrder = () => {
                   {item.name}
                 </h5>
                 <p className="text-gray-600">
-                  US${item.discountPrice} × {item.qty}
+                  Rs.{item.discountPrice} × {item.qty}
                 </p>
               </div>
             </div>
@@ -150,7 +150,7 @@ const SellerDashboardOrder = () => {
               <span className="font-semibold text-orange-600">
                 {data?.paymentInfo?.status
                   ? data.paymentInfo.status.charAt(0).toUpperCase() +
-                    data.paymentInfo.status.slice(1)
+                  data.paymentInfo.status.slice(1)
                   : "Not Paid"}
               </span>
             </p>
@@ -163,7 +163,7 @@ const SellerDashboardOrder = () => {
           </h4>
           <div className="flex flex-col md:flex-row md:items-center gap-4">
             {data?.status !== "Processing refund" &&
-            data?.status !== "Refund Success" ? (
+              data?.status !== "Refund Success" ? (
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}

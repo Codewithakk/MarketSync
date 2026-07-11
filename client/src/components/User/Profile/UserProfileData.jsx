@@ -14,7 +14,24 @@ import {
   AiOutlineArrowRight,
   AiOutlineCamera,
   AiOutlineDelete,
+  AiOutlinePlus,
+  AiOutlineEdit,
+  AiOutlineCheck,
+  AiOutlineClose,
+  AiOutlineInfoCircle,
 } from "react-icons/ai";
+import {
+  FiPackage,
+  FiShoppingBag,
+  FiTruck,
+  FiCheckCircle,
+  FiClock,
+  FiMapPin,
+  FiHome,
+  FiBriefcase
+} from "react-icons/fi";
+import { BsShieldCheck, BsClock, BsTruck } from "react-icons/bs";
+import { FaRupeeSign } from "react-icons/fa";
 import {
   deleteUserAddress,
   updateUserAddress,
@@ -31,6 +48,7 @@ const UserProfileData = ({ active }) => {
   const [name, setName] = useState(user && user.name);
   const [email, setEmail] = useState(user && user.email);
   const [phoneNumber, setPhoneNumber] = useState(user && user.phoneNumber);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
     if (error) {
@@ -43,9 +61,11 @@ const UserProfileData = ({ active }) => {
     }
   }, [dispatch, error, successMessage]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    dispatch(updateUserInfo(name, email, phoneNumber, password));
+    setIsUpdating(true);
+    await dispatch(updateUserInfo(name, email, phoneNumber, password));
+    setIsUpdating(false);
   };
 
   const handleImageUpload = async (e) => {
@@ -92,57 +112,59 @@ const UserProfileData = ({ active }) => {
       {active === 1 && (
         <>
           <div className="flex justify-center w-full mb-8">
-            <div className="relative">
+            <div className="relative group">
               <img
                 src={`${user?.avatar?.url}`}
-                className="w-32 h-32 md:w-40 md:h-40 lg:w-[150px] lg:h-[150px] rounded-full object-cover border-4 border-gray-400 shadow-[0_0_20px_rgba(0,0,0,0.05)]"
+                className="w-32 h-32 md:w-40 md:h-40 lg:w-[150px] lg:h-[150px] rounded-full object-cover border-4 border-orange-200 shadow-xl group-hover:border-orange-500 transition-all duration-300"
                 alt="User Profile"
                 onError={(e) => {
                   e.target.onerror = null;
                   e.target.src = profilePlaceholderImg;
                 }}
               />
-              <div className="w-8 h-8 md:w-[34px] md:h-[34px] bg-gray-100 rounded-full flex items-center justify-center cursor-pointer absolute bottom-[5px] right-[5px] border-2 border-gray-400">
-                <input
-                  type="file"
-                  id="image"
-                  className="hidden"
-                  onChange={handleImageUpload}
-                />
+              <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                 <label htmlFor="image" className="cursor-pointer">
-                  <AiOutlineCamera className="text-gray-500 text-sm md:text-base" />
+                  <AiOutlineCamera className="text-white text-2xl" />
                 </label>
               </div>
+              <input
+                type="file"
+                id="image"
+                className="hidden"
+                onChange={handleImageUpload}
+                accept="image/*"
+              />
+              <div className="absolute bottom-0 right-0 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
             </div>
           </div>
 
           <div className="w-full flex flex-col items-center">
-            <div className="w-full max-w-2xl bg-white py-6 md:py-8 px-4 md:px-6 lg:px-10 shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm">
-              <form
-                onSubmit={handleSubmit}
-                aria-required={true}
-                className="space-y-4 md:space-y-6"
-              >
-                <div className="w-full flex flex-col lg:flex-row gap-4">
-                  <div className="w-full">
-                    <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
+            <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg border border-gray-100 p-6 md:p-8">
+              <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <AiOutlineEdit className="text-orange-500" />
+                Edit Profile
+              </h2>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
                       Full Name
                     </label>
                     <input
                       type="text"
-                      className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                     />
                   </div>
-                  <div className="w-full">
-                    <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
                       Email Address
                     </label>
                     <input
-                      type="text"
-                      className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
+                      type="email"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -150,70 +172,59 @@ const UserProfileData = ({ active }) => {
                   </div>
                 </div>
 
-                <div className="w-full flex flex-col lg:flex-row gap-4">
-                  <div className="w-full">
-                    <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
                       Phone Number
                     </label>
                     <input
-                      type="number"
-                      className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
+                      type="tel"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
                       required
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                     />
                   </div>
-
-                  <div className="w-full">
-                    <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
-                      Enter your password
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Password
                     </label>
                     <input
                       type="password"
-                      className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
                     />
                   </div>
                 </div>
-                <input
-                  className="w-full py-2 md:py-3 bg-orange-500 hover:bg-gray-800 text-white cursor-pointer rounded-sm font-semibold tracking-wide transition mt-4"
-                  required
-                  value="Update"
+
+                <button
+                  className="w-full py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-semibold transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 disabled:opacity-70"
                   type="submit"
-                />
+                  disabled={isUpdating}
+                >
+                  {isUpdating ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      Updating...
+                    </>
+                  ) : (
+                    'Update Profile'
+                  )}
+                </button>
               </form>
             </div>
           </div>
         </>
       )}
 
-      {active === 2 && (
-        <div>
-          <AllOrders />
-        </div>
-      )}
-      {active === 3 && (
-        <div>
-          <AllRefundOrders />
-        </div>
-      )}
-      {active === 5 && (
-        <div>
-          <TrackOrder />
-        </div>
-      )}
-      {active === 6 && (
-        <div>
-          <ChangePassword />
-        </div>
-      )}
-      {active === 7 && (
-        <div>
-          <Address />
-        </div>
-      )}
+      {active === 2 && <AllOrders />}
+      {active === 3 && <AllRefundOrders />}
+      {active === 5 && <TrackOrder />}
+      {active === 6 && <ChangePassword />}
+      {active === 7 && <Address />}
     </div>
   );
 };
@@ -227,66 +238,81 @@ const AllOrders = () => {
     dispatch(getUserOrders(user._id));
   }, [dispatch, user._id]);
 
+  const getStatusColor = (status) => {
+    const colors = {
+      'Processing': 'bg-blue-100 text-blue-800',
+      'Shipped': 'bg-purple-100 text-purple-800',
+      'Delivered': 'bg-green-100 text-green-800',
+      'Cancelled': 'bg-red-100 text-red-800',
+      'Refund Success': 'bg-green-100 text-green-800',
+      'Processing refund': 'bg-yellow-100 text-yellow-800',
+    };
+    return colors[status] || 'bg-gray-100 text-gray-800';
+  };
+
+  const getStatusIcon = (status) => {
+    const icons = {
+      'Processing': <FiClock className="text-blue-500" />,
+      'Shipped': <FiTruck className="text-purple-500" />,
+      'Delivered': <FiCheckCircle className="text-green-500" />,
+      'Cancelled': <AiOutlineClose className="text-red-500" />,
+    };
+    return icons[status] || <FiClock className="text-gray-500" />;
+  };
+
   return isLoading ? (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center min-h-[300px]">
       <Loader />
     </div>
   ) : (
     <div className="w-full">
+      {/* Mobile View */}
       <div className="block md:hidden space-y-4">
         {!orders || orders.length === 0 ? (
-          <div className="bg-white shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm p-8 text-center">
-            <p className="text-gray-500 text-lg">No orders found.</p>
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
+            <FiPackage className="text-6xl text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-500 text-lg font-medium">No orders found.</p>
+            <p className="text-sm text-gray-400 mt-1">Start shopping to see your orders here.</p>
           </div>
         ) : (
           orders.map((order) => (
             <div
               key={order._id}
-              className="bg-white shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm p-4"
+              className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 hover:shadow-md transition-shadow"
             >
               <div className="space-y-3">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Order ID
-                    </p>
-                    <p className="text-sm text-gray-600 break-all">
-                      {order._id}
+                    <p className="text-xs font-medium text-gray-500">Order ID</p>
+                    <p className="text-sm font-semibold text-gray-800 truncate max-w-[180px]">
+                      #{order._id.slice(-8)}
                     </p>
                   </div>
                   <Link to={`/user/order/${order._id}`}>
-                    <button className="bg-orange-500 hover:bg-gray-800 text-white rounded-sm p-2 transition">
+                    <button className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl p-2 transition-all shadow-md hover:shadow-lg">
                       <AiOutlineArrowRight size={16} />
                     </button>
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="text-sm font-medium text-gray-800">Status</p>
-                    <p
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
-                        order.status === "Refund Success"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-gray-100 text-gray-800"
-                      }`}
-                    >
+                    <p className="text-xs font-medium text-gray-500">Status</p>
+                    <p className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full ${getStatusColor(order.status)}`}>
+                      {getStatusIcon(order.status)}
                       {order.status}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Items Qty
-                    </p>
-                    <p className="text-sm text-gray-600">{order.cart.length}</p>
+                    <p className="text-xs font-medium text-gray-500">Items</p>
+                    <p className="text-sm font-semibold text-gray-800">{order.cart.length}</p>
                   </div>
                 </div>
 
-                <div>
-                  <p className="text-sm font-medium text-gray-800">Total</p>
-                  <p className="text-sm text-gray-600 font-semibold">
-                    US$ {order.totalPrice}
+                <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+                  <p className="text-xs font-medium text-gray-500">Total</p>
+                  <p className="text-lg font-bold text-orange-500">
+                    ₹{order.totalPrice}
                   </p>
                 </div>
               </div>
@@ -295,79 +321,71 @@ const AllOrders = () => {
         )}
       </div>
 
-      <div className="hidden md:block overflow-x-auto shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-800 text-white">
-            <tr>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Order ID
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Status
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Items Qty
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Total
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Action
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-100">
-            {!orders || orders.length === 0 ? (
+      {/* Desktop View */}
+      <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gradient-to-r from-gray-800 to-gray-900">
               <tr>
-                <td
-                  colSpan={5}
-                  className="px-4 lg:px-6 py-8 text-center text-gray-500 text-lg"
-                >
-                  No orders found.
-                </td>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Order ID
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Items
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Total
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Action
+                </th>
               </tr>
-            ) : (
-              orders.map((order) => (
-                <tr
-                  key={order._id}
-                  className="hover:bg-gray-50 transition-colors"
-                >
-                  <td
-                    className="px-4 lg:px-6 py-3 text-sm text-gray-900 max-w-xs truncate"
-                    title={order._id}
-                  >
-                    {order._id}
-                  </td>
-                  <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
-                    <span
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
-                        order.status === "Refund Success"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-gray-100 text-gray-800"
-                      }`}
-                    >
-                      {order.status}
-                    </span>
-                  </td>
-                  <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
-                    {order.cart.length}
-                  </td>
-                  <td className="px-4 lg:px-6 py-3 text-sm font-semibold text-gray-900">
-                    US$ {order.totalPrice}
-                  </td>
-                  <td className="px-4 lg:px-6 py-3">
-                    <Link to={`/user/order/${order._id}`}>
-                      <button className="bg-orange-500 hover:bg-gray-800 text-white rounded-sm p-2 transition-colors duration-200">
-                        <AiOutlineArrowRight size={18} />
-                      </button>
-                    </Link>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-100">
+              {!orders || orders.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-12 text-center">
+                    <FiPackage className="text-4xl text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-500 text-lg">No orders found.</p>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                orders.map((order) => (
+                  <tr key={order._id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4">
+                      <span className="text-sm font-medium text-gray-900">
+                        #{order._id.slice(-10)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full ${getStatusColor(order.status)}`}>
+                        {getStatusIcon(order.status)}
+                        {order.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-700">
+                      {order.cart.length} items
+                    </td>
+                    <td className="px-6 py-4 text-sm font-bold text-gray-900">
+                      ₹{order.totalPrice}
+                    </td>
+                    <td className="px-6 py-4">
+                      <Link to={`/user/order/${order._id}`}>
+                        <button className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl px-4 py-2 text-sm font-medium transition-all shadow-md hover:shadow-lg flex items-center gap-1">
+                          View
+                          <AiOutlineArrowRight size={14} />
+                        </button>
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -382,70 +400,55 @@ const AllRefundOrders = () => {
     dispatch(getUserOrders(user._id));
   }, [dispatch, user._id]);
 
-  const eligibleOrders =
-    orders && orders.filter((item) => item.status === "Processing refund");
+  const eligibleOrders = orders?.filter((item) => item.status === "Processing refund");
 
   return isLoading ? (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center min-h-[300px]">
       <Loader />
     </div>
   ) : (
     <div className="w-full">
+      {/* Mobile View */}
       <div className="block md:hidden space-y-4">
         {!eligibleOrders || eligibleOrders.length === 0 ? (
-          <div className="bg-white shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm p-8 text-center">
-            <p className="text-gray-500 text-lg">No refund orders found.</p>
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
+            <BsShieldCheck className="text-6xl text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-500 text-lg font-medium">No refund orders found.</p>
+            <p className="text-sm text-gray-400 mt-1">You haven't requested any refunds yet.</p>
           </div>
         ) : (
           eligibleOrders.map((order) => (
-            <div
-              key={order._id}
-              className="bg-white shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm p-4"
-            >
+            <div key={order._id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
               <div className="space-y-3">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Order ID
-                    </p>
-                    <p className="text-sm text-gray-600 break-all">
-                      {order._id}
+                    <p className="text-xs font-medium text-gray-500">Order ID</p>
+                    <p className="text-sm font-semibold text-gray-800 truncate max-w-[180px]">
+                      #{order._id.slice(-8)}
                     </p>
                   </div>
                   <Link to={`/user/order/${order._id}`}>
-                    <button className="bg-orange-500 hover:bg-gray-800 text-white rounded-sm p-2 transition">
+                    <button className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl p-2 transition-all">
                       <AiOutlineArrowRight size={16} />
                     </button>
                   </Link>
                 </div>
-
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="text-sm font-medium text-gray-800">Status</p>
-                    <p
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
-                        order.status === "Refund Success"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-gray-100 text-gray-800"
-                      }`}
-                    >
+                    <p className="text-xs font-medium text-gray-500">Status</p>
+                    <p className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                      <FiClock className="text-yellow-500" />
                       {order.status}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Items Qty
-                    </p>
-                    <p className="text-sm text-gray-600">{order.cart.length}</p>
+                    <p className="text-xs font-medium text-gray-500">Items</p>
+                    <p className="text-sm font-semibold text-gray-800">{order.cart.length}</p>
                   </div>
                 </div>
-
-                <div>
-                  <p className="text-sm font-medium text-gray-800">Total</p>
-                  <p className="text-sm text-gray-600 font-semibold">
-                    US$ {order.totalPrice}
-                  </p>
+                <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+                  <p className="text-xs font-medium text-gray-500">Total</p>
+                  <p className="text-lg font-bold text-orange-500">₹{order.totalPrice}</p>
                 </div>
               </div>
             </div>
@@ -453,79 +456,65 @@ const AllRefundOrders = () => {
         )}
       </div>
 
-      <div className="hidden md:block overflow-x-auto shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-800 text-white">
-            <tr>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Order ID
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Status
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Items Qty
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Total
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Action
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-100">
-            {!eligibleOrders || eligibleOrders.length === 0 ? (
+      {/* Desktop View */}
+      <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gradient-to-r from-orange-600 to-orange-700">
               <tr>
-                <td
-                  colSpan={5}
-                  className="px-4 lg:px-6 py-8 text-center text-gray-500 text-lg"
-                >
-                  No refund orders found.
-                </td>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Order ID
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Items
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Total
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Action
+                </th>
               </tr>
-            ) : (
-              eligibleOrders.map((order) => (
-                <tr
-                  key={order._id}
-                  className="hover:bg-gray-50 transition-colors"
-                >
-                  <td
-                    className="px-4 lg:px-6 py-3 text-sm text-gray-900 max-w-xs truncate"
-                    title={order._id}
-                  >
-                    {order._id}
-                  </td>
-                  <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
-                    <span
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
-                        order.status === "Refund Success"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-gray-100 text-gray-800"
-                      }`}
-                    >
-                      {order.status}
-                    </span>
-                  </td>
-                  <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
-                    {order.cart.length}
-                  </td>
-                  <td className="px-4 lg:px-6 py-3 text-sm font-semibold text-gray-900">
-                    US$ {order.totalPrice}
-                  </td>
-                  <td className="px-4 lg:px-6 py-3">
-                    <Link to={`/user/order/${order._id}`}>
-                      <button className="bg-orange-500 hover:bg-gray-800 text-white rounded-sm p-2 transition-colors duration-200">
-                        <AiOutlineArrowRight size={18} />
-                      </button>
-                    </Link>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-100">
+              {!eligibleOrders || eligibleOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-12 text-center">
+                    <BsShieldCheck className="text-4xl text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-500 text-lg">No refund orders found.</p>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                eligibleOrders.map((order) => (
+                  <tr key={order._id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      #{order._id.slice(-10)}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                        <FiClock className="text-yellow-500" />
+                        {order.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-700">{order.cart.length} items</td>
+                    <td className="px-6 py-4 text-sm font-bold text-gray-900">₹{order.totalPrice}</td>
+                    <td className="px-6 py-4">
+                      <Link to={`/user/order/${order._id}`}>
+                        <button className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl px-4 py-2 text-sm font-medium transition-all shadow-md hover:shadow-lg flex items-center gap-1">
+                          View
+                          <AiOutlineArrowRight size={14} />
+                        </button>
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -540,67 +529,61 @@ const TrackOrder = () => {
     dispatch(getUserOrders(user._id));
   }, [dispatch, user._id]);
 
+  const getStatusColor = (status) => {
+    const colors = {
+      'Processing': 'bg-blue-100 text-blue-800',
+      'Shipped': 'bg-purple-100 text-purple-800',
+      'Delivered': 'bg-green-100 text-green-800',
+      'Cancelled': 'bg-red-100 text-red-800',
+    };
+    return colors[status] || 'bg-gray-100 text-gray-800';
+  };
+
   return isLoading ? (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center min-h-[300px]">
       <Loader />
     </div>
   ) : (
     <div className="w-full">
+      {/* Mobile View */}
       <div className="block md:hidden space-y-4">
         {!orders || orders.length === 0 ? (
-          <div className="bg-white shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm p-8 text-center">
-            <p className="text-gray-500 text-lg">No orders found.</p>
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
+            <MdTrackChanges className="text-6xl text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-500 text-lg font-medium">No orders to track.</p>
           </div>
         ) : (
           orders.map((order) => (
-            <div
-              key={order._id}
-              className="bg-white shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm p-4"
-            >
+            <div key={order._id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
               <div className="space-y-3">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Order ID
-                    </p>
-                    <p className="text-sm text-gray-600 break-all">
-                      {order._id}
+                    <p className="text-xs font-medium text-gray-500">Order ID</p>
+                    <p className="text-sm font-semibold text-gray-800 truncate max-w-[180px]">
+                      #{order._id.slice(-8)}
                     </p>
                   </div>
                   <Link to={`/user/track/order/${order._id}`}>
-                    <button className="bg-orange-500 hover:bg-gray-800 text-white rounded-sm p-2 transition">
+                    <button className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl p-2 transition-all">
                       <MdTrackChanges size={16} />
                     </button>
                   </Link>
                 </div>
-
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="text-sm font-medium text-gray-800">Status</p>
-                    <p
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
-                        order.status === "Refund Success"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-gray-100 text-gray-800"
-                      }`}
-                    >
+                    <p className="text-xs font-medium text-gray-500">Status</p>
+                    <p className={`inline-flex px-2.5 py-1 text-xs font-semibold rounded-full ${getStatusColor(order.status)}`}>
                       {order.status}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-800">
-                      Items Qty
-                    </p>
-                    <p className="text-sm text-gray-600">{order.cart.length}</p>
+                    <p className="text-xs font-medium text-gray-500">Items</p>
+                    <p className="text-sm font-semibold text-gray-800">{order.cart.length}</p>
                   </div>
                 </div>
-
-                <div>
-                  <p className="text-sm font-medium text-gray-800">Total</p>
-                  <p className="text-sm text-gray-600 font-semibold">
-                    US$ {order.totalPrice}
-                  </p>
+                <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+                  <p className="text-xs font-medium text-gray-500">Total</p>
+                  <p className="text-lg font-bold text-orange-500">₹{order.totalPrice}</p>
                 </div>
               </div>
             </div>
@@ -608,79 +591,64 @@ const TrackOrder = () => {
         )}
       </div>
 
-      <div className="hidden md:block overflow-x-auto shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-800 text-white">
-            <tr>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Order ID
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Status
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Items Qty
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Total
-              </th>
-              <th className="px-4 lg:px-6 py-3 text-left text-xs lg:text-sm font-medium uppercase tracking-wider">
-                Track
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-100">
-            {!orders || orders.length === 0 ? (
+      {/* Desktop View */}
+      <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gradient-to-r from-purple-600 to-purple-700">
               <tr>
-                <td
-                  colSpan={5}
-                  className="px-4 lg:px-6 py-8 text-center text-gray-500 text-lg"
-                >
-                  No orders found.
-                </td>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Order ID
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Items
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Total
+                </th>
+                <th className="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">
+                  Track
+                </th>
               </tr>
-            ) : (
-              orders.map((order) => (
-                <tr
-                  key={order._id}
-                  className="hover:bg-gray-50 transition-colors"
-                >
-                  <td
-                    className="px-4 lg:px-6 py-3 text-sm text-gray-900 max-w-xs truncate"
-                    title={order._id}
-                  >
-                    {order._id}
-                  </td>
-                  <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
-                    <span
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
-                        order.status === "Refund Success"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-gray-100 text-gray-800"
-                      }`}
-                    >
-                      {order.status}
-                    </span>
-                  </td>
-                  <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
-                    {order.cart.length}
-                  </td>
-                  <td className="px-4 lg:px-6 py-3 text-sm font-semibold text-gray-900">
-                    US$ {order.totalPrice}
-                  </td>
-                  <td className="px-4 lg:px-6 py-3">
-                    <Link to={`/user/track/order/${order._id}`}>
-                      <button className="bg-orange-500 hover:bg-gray-800 text-white rounded-sm p-2 transition-colors duration-200">
-                        <MdTrackChanges size={18} />
-                      </button>
-                    </Link>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-100">
+              {!orders || orders.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-12 text-center">
+                    <MdTrackChanges className="text-4xl text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-500 text-lg">No orders found.</p>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                orders.map((order) => (
+                  <tr key={order._id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                      #{order._id.slice(-10)}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex px-2.5 py-1 text-xs font-semibold rounded-full ${getStatusColor(order.status)}`}>
+                        {order.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-700">{order.cart.length} items</td>
+                    <td className="px-6 py-4 text-sm font-bold text-gray-900">₹{order.totalPrice}</td>
+                    <td className="px-6 py-4">
+                      <Link to={`/user/track/order/${order._id}`}>
+                        <button className="bg-purple-600 hover:bg-purple-700 text-white rounded-xl px-4 py-2 text-sm font-medium transition-all shadow-md hover:shadow-lg flex items-center gap-1">
+                          <MdTrackChanges size={16} />
+                          Track
+                        </button>
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -690,74 +658,117 @@ const ChangePassword = () => {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const passwordChangeHandler = async (e) => {
     e.preventDefault();
 
-    await axios
-      .put(
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match!");
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters!");
+      return;
+    }
+
+    setIsUpdating(true);
+    try {
+      await axios.put(
         `${process.env.REACT_APP_BACKEND_URL}/users/update-password`,
         { oldPassword, newPassword, confirmPassword },
         { withCredentials: true }
-      )
-      .then((res) => {
-        toast.success(res.data.message);
-        setOldPassword("");
-        setNewPassword("");
-        setConfirmPassword("");
-      })
-      .catch((error) => {
-        toast.error(error.response.data.message);
-      });
+      );
+      toast.success("Password updated successfully!");
+      setOldPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to update password.");
+    } finally {
+      setIsUpdating(false);
+    }
   };
+
   return (
     <div className="w-full flex flex-col items-center">
-      <div className="w-full max-w-[35rem] bg-white py-8 px-4 shadow-[0_0_20px_rgba(0,0,0,0.05)] sm:rounded-sm sm:px-10 mt-8">
-        <h1 className="text-2xl font-extrabold text-center text-gray-800 mb-6">
+      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg border border-gray-100 p-6 md:p-8">
+        <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+          <BsShieldCheck className="text-orange-500" />
           Change Password
-        </h1>
-        <form onSubmit={passwordChangeHandler} className="space-y-6">
+        </h2>
+        <form onSubmit={passwordChangeHandler} className="space-y-5">
           <div>
-            <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
-              Enter your old password
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+              Current Password
             </label>
-            <input
-              type="password"
-              className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
-              required
-              value={oldPassword}
-              onChange={(e) => setOldPassword(e.target.value)}
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all pr-12"
+                required
+                value={oldPassword}
+                onChange={(e) => setOldPassword(e.target.value)}
+                placeholder="Enter your current password"
+              />
+              <button
+                type="button"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? "👁️" : "👁️‍🗨️"}
+              </button>
+            </div>
           </div>
+
           <div>
-            <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
-              Enter your new password
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+              New Password
             </label>
             <input
               type="password"
-              className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
               required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Enter new password"
             />
           </div>
+
           <div>
-            <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
-              Confirm your new password
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+              Confirm New Password
             </label>
             <input
               type="password"
-              className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Confirm new password"
             />
           </div>
+
+          <div className="flex items-center gap-2 text-xs text-gray-400 bg-gray-50 p-3 rounded-xl">
+            <AiOutlineInfoCircle className="text-orange-500" />
+            <span>Password must be at least 6 characters long</span>
+          </div>
+
           <button
-            className="w-full py-2 bg-orange-500 hover:bg-gray-600 text-white rounded-sm font-semibold tracking-wide transition mt-4"
+            className="w-full py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-semibold transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 disabled:opacity-70"
             type="submit"
+            disabled={isUpdating}
           >
-            Update
+            {isUpdating ? (
+              <>
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                Updating...
+              </>
+            ) : (
+              'Update Password'
+            )}
           </button>
         </form>
       </div>
@@ -769,23 +780,18 @@ const Address = () => {
   const [open, setOpen] = useState(false);
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
-  const [zipCode, setZipCode] = useState();
+  const [zipCode, setZipCode] = useState("");
   const [address1, setAddress1] = useState("");
   const [address2, setAddress2] = useState("");
   const [addressType, setAddressType] = useState("");
+  const [isAdding, setIsAdding] = useState(false);
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
 
   const addressTypeData = [
-    {
-      name: "Default",
-    },
-    {
-      name: "Home",
-    },
-    {
-      name: "Office",
-    },
+    { name: "Default", icon: <FiHome /> },
+    { name: "Home", icon: <FiHome /> },
+    { name: "Office", icon: <FiBriefcase /> },
   ];
 
   const handleSubmit = async (e) => {
@@ -793,226 +799,276 @@ const Address = () => {
 
     if (addressType === "" || country === "" || city === "") {
       toast.error("Please fill all the fields!");
-    } else {
-      dispatch(
-        updateUserAddress(
-          country,
-          city,
-          address1,
-          address2,
-          zipCode,
-          addressType
-        )
-      );
-      setOpen(false);
-      setCountry("");
-      setCity("");
-      setAddress1("");
-      setAddress2("");
-      setZipCode(null);
-      setAddressType("");
+      return;
     }
+
+    setIsAdding(true);
+    await dispatch(
+      updateUserAddress(
+        country,
+        city,
+        address1,
+        address2,
+        zipCode,
+        addressType
+      )
+    );
+    setOpen(false);
+    setCountry("");
+    setCity("");
+    setAddress1("");
+    setAddress2("");
+    setZipCode("");
+    setAddressType("");
+    setIsAdding(false);
   };
 
   const handleDelete = (item) => {
     const id = item._id;
     dispatch(deleteUserAddress(id));
+    toast.success("Address deleted successfully!");
+  };
+
+  const getAddressIcon = (type) => {
+    const icons = {
+      'Default': <FiHome className="text-orange-500" />,
+      'Home': <FiHome className="text-blue-500" />,
+      'Office': <FiBriefcase className="text-purple-500" />,
+    };
+    return icons[type] || <FiMapPin className="text-gray-500" />;
   };
 
   return (
-    <div className="w-full px-5">
+    <div className="w-full px-4 md:px-0">
       {open && (
-        <div className="fixed w-full h-screen bg-[#0000004b] top-0 left-0 flex items-center justify-center z-50">
-          <div className="w-full max-w-[35rem] bg-white py-8 px-4 shadow-[0_0_20px_rgba(0,0,0,0.05)] sm:rounded-sm sm:px-10 relative overflow-y-scroll max-h-[90vh]">
-            <div className="w-full flex justify-end p-3">
-              <RxCross1
-                size={30}
-                className="cursor-pointer text-gray-500 hover:text-orange-500"
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-scale-in">
+            <div className="sticky top-0 bg-white z-10 flex items-center justify-between p-4 border-b border-gray-100">
+              <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                <FiMapPin className="text-orange-500" />
+                Add New Address
+              </h3>
+              <button
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                 onClick={() => setOpen(false)}
-              />
+              >
+                <RxCross1 size={22} className="text-gray-500" />
+              </button>
             </div>
-            <h1 className="text-2xl font-extrabold text-center text-gray-800 mb-6">
-              Add New Address
-            </h1>
-            <div className="w-full">
-              <form aria-required onSubmit={handleSubmit} className="w-full">
-                <div className="w-full block p-4">
-                  <div className="w-full pb-2">
-                    <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
-                      Country
-                    </label>
-                    <select
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
-                    >
-                      <option value="" className="block border pb-2">
-                        Choose your country
+
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Country
+                  </label>
+                  <select
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                    required
+                  >
+                    <option value="">Select your country</option>
+                    {Country?.getAllCountries().map((item) => (
+                      <option key={item.isoCode} value={item.isoCode}>
+                        {item.name}
                       </option>
-                      {Country &&
-                        Country.getAllCountries().map((item) => (
-                          <option
-                            className="block pb-2"
-                            key={item.isoCode}
-                            value={item.isoCode}
-                          >
-                            {item.name}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div className="w-full pb-2">
-                    <label className="block pb-2">Choose your State</label>
-                    <select
-                      name=""
-                      id=""
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
-                    >
-                      <option value="" className="block border pb-2">
-                        Choose your state
-                      </option>
-                      {State &&
-                        State.getStatesOfCountry(country).map((item) => (
-                          <option
-                            className="block pb-2"
-                            key={item.isoCode}
-                            value={item.isoCode}
-                          >
-                            {item.name}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div className="w-full pb-2">
-                    <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
-                      Address 1
-                    </label>
-                    <input
-                      type="address"
-                      className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
-                      required
-                      value={address1}
-                      onChange={(e) => setAddress1(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="w-full pb-2">
-                    <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
-                      Address 2
-                    </label>
-                    <input
-                      type="address"
-                      className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
-                      required
-                      value={address2}
-                      onChange={(e) => setAddress2(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="w-full pb-2">
-                    <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
-                      Zip Code
-                    </label>
-                    <input
-                      type="number"
-                      className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
-                      required
-                      value={zipCode}
-                      onChange={(e) => setZipCode(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="w-full pb-2">
-                    <label className="block text-sm md:text-base font-semibold text-gray-800 mb-1">
-                      Address Type
-                    </label>
-                    <select
-                      value={addressType}
-                      onChange={(e) => setAddressType(e.target.value)}
-                      className="block w-full px-4 py-2 border border-gray-300 rounded-sm shadow-sm placeholder-gray-500 focus:outline-none focus:ring-orange-500 focus:border-orange-500 text-lg"
-                    >
-                      <option value="" className="block border pb-2">
-                        Choose your Address Type
-                      </option>
-                      {addressTypeData &&
-                        addressTypeData.map((item) => (
-                          <option
-                            className="block pb-2"
-                            key={item.name}
-                            value={item.name}
-                          >
-                            {item.name}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div className="w-full pb-2">
-                    <input
-                      type="submit"
-                      className="w-full py-2 bg-orange-500 hover:bg-gray-800 text-white rounded-sm font-semibold tracking-wide transition mt-4 cursor-pointer"
-                      required
-                      readOnly
-                    />
-                  </div>
+                    ))}
+                  </select>
                 </div>
-              </form>
-            </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    State / City
+                  </label>
+                  <select
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                    required
+                    disabled={!country}
+                  >
+                    <option value="">
+                      {country ? 'Select your state' : 'Select country first'}
+                    </option>
+                    {State?.getStatesOfCountry(country).map((item) => (
+                      <option key={item.isoCode} value={item.isoCode}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Address Line 1
+                  </label>
+                  <input
+                    type="text"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                    required
+                    value={address1}
+                    onChange={(e) => setAddress1(e.target.value)}
+                    placeholder="Street address"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Address Line 2
+                  </label>
+                  <input
+                    type="text"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                    value={address2}
+                    onChange={(e) => setAddress2(e.target.value)}
+                    placeholder="Apartment, suite (optional)"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Zip / Postal Code
+                  </label>
+                  <input
+                    type="text"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                    required
+                    value={zipCode}
+                    onChange={(e) => setZipCode(e.target.value)}
+                    placeholder="Enter zip code"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Address Type
+                  </label>
+                  <select
+                    value={addressType}
+                    onChange={(e) => setAddressType(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                    required
+                  >
+                    <option value="">Select address type</option>
+                    {addressTypeData.map((item) => (
+                      <option key={item.name} value={item.name}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-semibold transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 disabled:opacity-70"
+                disabled={isAdding}
+              >
+                {isAdding ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Adding...
+                  </>
+                ) : (
+                  <>
+                    <AiOutlinePlus size={18} />
+                    Add Address
+                  </>
+                )}
+              </button>
+            </form>
           </div>
         </div>
       )}
-      <div className="flex flex-col sm:flex-row w-full items-start sm:items-center justify-between gap-3 sm:gap-0 mb-5">
-        <h1 className="text-[20px] font-[600] text-gray-800 pb-2">
-          My Addresses
-        </h1>
-        <div
-          className="bg-orange-500 hover:bg-gray-800 text-white font-semibold w-full sm:w-auto text-center p-2 sm:px-4 sm:py-2 rounded-sm transition cursor-pointer"
+
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+            <FiMapPin className="text-orange-500" />
+            My Addresses
+          </h2>
+          <p className="text-sm text-gray-500">Manage your saved addresses</p>
+        </div>
+        <button
+          className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold px-6 py-2.5 rounded-xl transition-all shadow-md hover:shadow-lg flex items-center gap-2 text-sm"
           onClick={() => setOpen(true)}
         >
+          <AiOutlinePlus size={16} />
           Add New Address
-        </div>
+        </button>
       </div>
-      {user &&
-        user.addresses.map((item, index) => (
-          <div
-            className="w-full bg-white min-h-[70px] rounded-sm flex flex-col md:flex-row items-start md:items-center px-3 shadow-[0_0_20px_rgba(0,0,0,0.05)] justify-between md:pr-10 mb-5 border border-gray-100 gap-2 md:gap-0"
-            key={index}
-          >
-            <div className="flex items-center w-full md:w-auto">
-              <h5 className="pl-0 md:pl-5 font-semibold text-gray-800">
-                {item.addressType}
-              </h5>
-            </div>
-            <div className="pl-0 md:pl-8 flex items-center w-full md:w-auto">
-              <h6 className="text-[13px] text-gray-700 break-words">
-                {item.address1} {item.address2}
-              </h6>
-            </div>
-            <div className="pl-0 md:pl-8 flex items-center w-full md:w-auto">
-              <h6 className="text-[13px] text-gray-700">
-                {user && user.phoneNumber}
-              </h6>
-            </div>
-            <div className="min-w-[10%] flex items-center justify-end md:justify-between pl-0 md:pl-8 w-full md:w-auto">
-              <AiOutlineDelete
-                size={22}
-                className="cursor-pointer text-gray-400 hover:text-orange-500 transition"
-                onClick={() => handleDelete(item)}
-              />
-            </div>
-          </div>
-        ))}
 
-      {user && user.addresses.length === 0 && (
-        <h5 className="text-center pt-8 text-[18px] text-gray-400">
-          You do not have any saved address!
-        </h5>
+      {user?.addresses?.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {user.addresses.map((item, index) => (
+            <div
+              key={index}
+              className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow"
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-start gap-3">
+                  <div className="p-2 bg-gray-50 rounded-xl">
+                    {getAddressIcon(item.addressType)}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h5 className="font-semibold text-gray-800">
+                        {item.addressType}
+                      </h5>
+                      {item.addressType === 'Default' && (
+                        <span className="text-[10px] bg-green-100 text-green-600 px-2 py-0.5 rounded-full font-medium">
+                          Default
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {item.address1}, {item.address2 && `${item.address2}, `}
+                      {item.city}, {item.country}
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1">
+                      📞 {user?.phoneNumber}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      📮 {item.zipCode}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  className="p-2 hover:bg-red-50 rounded-xl transition-colors text-gray-400 hover:text-red-500"
+                  onClick={() => handleDelete(item)}
+                  aria-label="Delete address"
+                >
+                  <AiOutlineDelete size={20} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
+          <FiMapPin className="text-6xl text-gray-300 mx-auto mb-4" />
+          <h4 className="text-lg font-semibold text-gray-700 mb-2">
+            No Addresses Saved
+          </h4>
+          <p className="text-sm text-gray-500 mb-4">
+            Add your first address to make checkout faster
+          </p>
+          <button
+            className="bg-orange-500 hover:bg-orange-600 text-white font-medium px-6 py-2.5 rounded-xl transition-all shadow-md hover:shadow-lg inline-flex items-center gap-2"
+            onClick={() => setOpen(true)}
+          >
+            <AiOutlinePlus size={16} />
+            Add Address
+          </button>
+        </div>
       )}
     </div>
   );
 };
+
 export default UserProfileData;

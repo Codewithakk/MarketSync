@@ -1,13 +1,13 @@
 import logo from "./logo.svg";
 import img404 from "./img404.png";
-import pel from "./brands/pel.png";
-import haier from "./brands/haier.png";
-import afzal from "./brands/afzal.png";
-import imtiaz from "./brands/imtiaz.png";
+import oneplus from "./brands/oneplus.png";
+import netflix from "./brands/netflix.png";
+import Redbull from "./brands/Redbull.png";
+import Shopee from "./brands/Shopee.png";
 import toys from "./categories/toys.png";
 import care from "./categories/care.jpg";
-import qmobile from "./brands/qmobile.png";
-import dawlance from "./brands/dawlance.png";
+import flipkart from "./brands/flipkart.png";
+import LG from "./brands/LG.png";
 import others from "./categories/others.jpeg";
 import fitness from "./categories/fitness.jpg";
 import clothes from "./categories/clothes.png";
@@ -27,12 +27,12 @@ export {
   productPlaceholderImg,
   profilePlaceholderImg,
   messagePlaceholderImg,
-  afzal,
-  imtiaz,
-  dawlance,
-  haier,
-  pel,
-  qmobile,
+  oneplus,
+  LG,
+  netflix,
+  Redbull,
+  Shopee,
+  flipkart,
   img404,
   clothes,
   electronics,

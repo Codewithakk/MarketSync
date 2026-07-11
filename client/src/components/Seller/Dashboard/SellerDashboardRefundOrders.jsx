@@ -61,12 +61,11 @@ const SellerDashboardRefundOrders = () => {
                   <div>
                     <p className="text-sm font-medium text-gray-800">Status</p>
                     <p
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
+                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${order.status === "Delivered" ||
                         order.status === "Refund Success"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-gray-100 text-gray-800"
-                      }`}
+                        ? "bg-green-100 text-green-800"
+                        : "bg-gray-100 text-gray-800"
+                        }`}
                     >
                       {order.status}
                     </p>
@@ -81,7 +80,7 @@ const SellerDashboardRefundOrders = () => {
                 <div>
                   <p className="text-sm font-medium text-gray-800">Total</p>
                   <p className="text-sm text-gray-600 font-semibold">
-                    US$ {order.totalPrice}
+                    Rs. {order.totalPrice}
                   </p>
                 </div>
               </div>
@@ -133,12 +132,11 @@ const SellerDashboardRefundOrders = () => {
                     {order._id}
                   </td>
                   <td
-                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                      order.status === "Delivered" ||
+                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${order.status === "Delivered" ||
                       order.status === "Refund Success"
-                        ? "bg-green-100 text-green-800"
-                        : "bg-gray-100 text-gray-800"
-                    }`}
+                      ? "bg-green-100 text-green-800"
+                      : "bg-gray-100 text-gray-800"
+                      }`}
                   >
                     {order.status}
                   </td>
@@ -146,7 +144,7 @@ const SellerDashboardRefundOrders = () => {
                     {order.cart.length}
                   </td>
                   <td className="px-4 lg:px-6 py-3 text-sm font-semibold text-gray-900">
-                    US$ {order.totalPrice}
+                    Rs. {order.totalPrice}
                   </td>
                   <td className="px-4 lg:px-6 py-3">
                     <Link to={`/seller/order/${order._id}`}>

@@ -21,12 +21,12 @@ import {
   furniture,
   others,
   toys,
-  afzal,
-  dawlance,
-  haier,
-  imtiaz,
-  pel,
-  qmobile,
+  oneplus,
+  LG,
+  netflix,
+  Redbull,
+  Shopee,
+  flipkart,
 } from "../assets";
 import { GrWorkshop } from "react-icons/gr";
 import { BsHandbag } from "react-icons/bs";
@@ -142,19 +142,19 @@ export const sellerSidebarItems = [
 ];
 
 export const sponsoredBrands = [
-  { src: haier, alt: "Haier Pakistan" },
-  { src: dawlance, alt: "Dawlance" },
-  { src: pel, alt: "PEL" },
-  { src: qmobile, alt: "QMobile" },
-  { src: imtiaz, alt: "Imtiaz Super Market" },
-  { src: afzal, alt: "Afzal Electronics" },
+  { src: flipkart, alt: "flipkart" },
+  { src: Shopee, alt: "Shopee" },
+  { src: Redbull, alt: "Redbull" },
+  { src: netflix, alt: "netflix" },
+  { src: LG, alt: "LG" },
+  { src: oneplus, alt: "oneplus" },
 ];
 
 export const brandingData = [
   {
     id: 1,
     title: "Free Shipping",
-    Description: "From all orders over 100$",
+    Description: "From all orders over Rs.500",
     icon: (
       <svg
         width="36"

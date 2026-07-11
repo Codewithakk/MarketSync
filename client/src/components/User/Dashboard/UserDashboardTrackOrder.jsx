@@ -137,10 +137,9 @@ const TrackOrder = () => {
                 <div
                   className="absolute top-6 left-0 h-0.5 bg-blue-500 transition-all duration-500 hidden sm:block"
                   style={{
-                    width: `${
-                      (getCurrentStepIndex() / (getActiveSteps().length - 1)) *
+                    width: `${(getCurrentStepIndex() / (getActiveSteps().length - 1)) *
                       100
-                    }%`,
+                      }%`,
                   }}
                 />
 
@@ -159,13 +158,12 @@ const TrackOrder = () => {
                           <div
                             className={`
                             w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 mb-3
-                            ${
-                              isCompleted
+                            ${isCompleted
                                 ? "bg-green-500 text-white"
                                 : isActive
-                                ? "bg-blue-500 text-white"
-                                : "bg-gray-200 text-gray-400"
-                            }
+                                  ? "bg-blue-500 text-white"
+                                  : "bg-gray-200 text-gray-400"
+                              }
                           `}
                           >
                             {isCompleted ? (
@@ -202,7 +200,7 @@ const TrackOrder = () => {
                   )} mt-0.5`}
                 >
                   {order.status === "Delivered" ||
-                  order.status === "Refund Success" ? (
+                    order.status === "Refund Success" ? (
                     <FaCheckCircle className="w-4 h-4" />
                   ) : order.status === "Processing refund" ? (
                     <FaExclamationCircle className="w-4 h-4" />
@@ -245,7 +243,7 @@ const TrackOrder = () => {
                         </span>
                       </div>
                       <span className="font-medium text-gray-900">
-                        ${item.price}
+                        Rs.{item.price}
                       </span>
                     </div>
                   ))}
@@ -254,7 +252,7 @@ const TrackOrder = () => {
                   <div className="flex justify-between items-center">
                     <span className="font-semibold text-gray-900">Total</span>
                     <span className="font-bold text-lg text-gray-900">
-                      ${order.totalPrice}
+                      Rs.{order.totalPrice}
                     </span>
                   </div>
                 </div>

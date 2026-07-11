@@ -53,12 +53,11 @@ const AdminDashboardOrders = () => {
                   <div>
                     <p className="text-sm font-medium text-gray-800">Status</p>
                     <p
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
-                        order.status === "Refund Success"
+                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${order.status === "Delivered" ||
+                          order.status === "Refund Success"
                           ? "bg-green-100 text-green-800"
                           : "bg-gray-100 text-gray-800"
-                      }`}
+                        }`}
                     >
                       {order.status}
                     </p>
@@ -75,7 +74,7 @@ const AdminDashboardOrders = () => {
                   <div>
                     <p className="text-sm font-medium text-gray-800">Total</p>
                     <p className="text-sm text-gray-600 font-semibold">
-                      US$ {order.totalPrice}
+                      Rs. {order.totalPrice}
                     </p>
                   </div>
                   <div>
@@ -159,12 +158,11 @@ const AdminDashboardOrders = () => {
                   </td>
                   <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
                     <span
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
-                        order.status === "Refund Success"
+                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${order.status === "Delivered" ||
+                          order.status === "Refund Success"
                           ? "bg-green-100 text-green-800"
                           : "bg-gray-100 text-gray-800"
-                      }`}
+                        }`}
                     >
                       {order.status}
                     </span>
@@ -173,7 +171,7 @@ const AdminDashboardOrders = () => {
                     {order.cart.length}
                   </td>
                   <td className="px-4 lg:px-6 py-3 text-sm font-semibold text-gray-900">
-                    US$ {order.totalPrice}
+                    Rs. {order.totalPrice}
                   </td>
                   <td className="px-4 lg:px-6 py-3">
                     {order.createdAt.substring(0, 10)}
@@ -195,11 +193,10 @@ const AdminDashboardOrders = () => {
             {Array.from({ length: totalPages }, (_, i) => (
               <button
                 key={i + 1}
-                className={`px-2 py-1 rounded-sm border text-xs mx-0.5 ${
-                  page === i + 1
+                className={`px-2 py-1 rounded-sm border text-xs mx-0.5 ${page === i + 1
                     ? "bg-orange-500 text-white hover:bg-gray-800"
                     : "bg-gray-50 text-gray-700 hover:bg-gray-100"
-                }`}
+                  }`}
                 onClick={() => setPage(i + 1)}
               >
                 {i + 1}

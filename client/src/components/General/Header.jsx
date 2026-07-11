@@ -4,13 +4,14 @@ import {
   productPlaceholderImg,
   profilePlaceholderImg,
 } from "../../assets";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { IoIosArrowDown } from "react-icons/io";
+import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { categoriesData } from "../../static/data";
 import { RiShoppingCartLine } from "react-icons/ri";
 import { FiMenu, FiX, FiUser } from "react-icons/fi";
-import { AiOutlineHeart, AiOutlineSearch } from "react-icons/ai";
+import { AiOutlineHeart, AiOutlineSearch, AiOutlineShop } from "react-icons/ai";
+import { BsLightningCharge } from "react-icons/bs";
 import Navbar from "./Navbar";
 import Cart from "../General/Cart";
 import DropDown from "./DropDown";
@@ -19,6 +20,7 @@ import Wishlist from "../General/Wishlist";
 const Header = () => {
   const searchRef = useRef(null);
   const categoriesRef = useRef(null);
+  const navigate = useNavigate();
   const [active, setActive] = useState(false);
   const [dropDown, setDropDown] = useState(false);
   const [openCart, setOpenCart] = useState(false);
@@ -26,6 +28,7 @@ const Header = () => {
   const [searchData, setSearchData] = useState(null);
   const [openWishlist, setOpenWishlist] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const { cart } = useSelector((state) => state.cart);
   const { isSeller } = useSelector((state) => state.seller);
   const { wishlist } = useSelector((state) => state.wishlist);
@@ -36,17 +39,34 @@ const Header = () => {
     const term = e.target.value;
     setSearchTerm(term);
 
-    const filteredProducts =
-      allProducts &&
-      allProducts.filter((product) =>
-        product.name.toLowerCase().includes(term.toLowerCase())
-      );
-    setSearchData(filteredProducts);
+    if (term.length > 0) {
+      const filteredProducts =
+        allProducts &&
+        allProducts.filter((product) =>
+          product.name.toLowerCase().includes(term.toLowerCase())
+        );
+      setSearchData(filteredProducts);
+    } else {
+      setSearchData(null);
+    }
   };
 
-  window.addEventListener("scroll", () => {
-    setActive(window.scrollY > 70);
-  });
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchTerm.trim()) {
+      navigate(`/products?search=${searchTerm}`);
+      setSearchData(null);
+      setSearchTerm("");
+    }
+  };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setActive(window.scrollY > 70);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -73,6 +93,7 @@ const Header = () => {
     function handleClickOutside(event) {
       if (searchRef.current && !searchRef.current.contains(event.target)) {
         setSearchData(null);
+        setIsSearchFocused(false);
       }
     }
 
@@ -82,146 +103,200 @@ const Header = () => {
     };
   }, []);
 
+  // Cart and wishlist counts
+  const cartCount = cart?.length || 0;
+  const wishlistCount = wishlist?.length || 0;
+
   return (
     <>
-      <div className="w-[95%] sm:w-11/12 mx-auto border-b border-gray-300 bg-white">
-        <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between py-4 px-4 gap-4">
-          <Link to="/" className="flex-shrink-0">
-            <img
-              src={logo}
-              alt="Multivendor"
-              className="h-10 sm:h-14 md:h-16 w-auto object-contain"
-            />
-          </Link>
-
-          <div className="hidden 800px:flex items-center flex-wrap gap-4">
-            <div
-              className="relative w-[200px] sm:w-[250px] md:w-[300px]"
-              ref={searchRef}
-            >
-              <input
-                type="text"
-                placeholder="Search for products..."
-                value={searchTerm}
-                onChange={handleSearchChange}
-                className="w-full border border-gray-300 rounded-sm py-2 pl-5 pr-12 text-base focus:outline-none focus:border-orange-500"
+      {/* Main Header */}
+      <div className={`w-full bg-white border-b border-gray-200 transition-shadow duration-300 ${active ? 'shadow-md' : ''
+        }`}>
+        <div className="w-[95%] sm:w-11/12 mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-center justify-between py-3 md:py-4 gap-3">
+            {/* Logo */}
+            <Link to="/" className="flex-shrink-0">
+              <img
+                src={logo}
+                alt="Multivendor"
+                className="h-8 sm:h-10 md:h-12 w-auto object-contain"
               />
-              <button className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                <AiOutlineSearch size={20} />
+            </Link>
+
+            {/* Desktop Search & Actions */}
+            <div className="hidden lg:flex items-center flex-1 max-w-2xl mx-4">
+              <form onSubmit={handleSearchSubmit} className="w-full relative" ref={searchRef}>
+                <div className={`flex items-center bg-gray-50 rounded-full border transition-all duration-300 ${isSearchFocused ? 'border-orange-500 shadow-md bg-white' : 'border-gray-200'
+                  }`}>
+                  <input
+                    type="text"
+                    placeholder="Search for products, brands, categories..."
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                    onFocus={() => setIsSearchFocused(true)}
+                    className="w-full bg-transparent rounded-full py-2.5 pl-5 pr-12 text-sm focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 bg-orange-500 hover:bg-orange-600 text-white p-2 rounded-full transition-colors"
+                    aria-label="Search"
+                  >
+                    <AiOutlineSearch size={18} />
+                  </button>
+                </div>
+
+                {/* Search Results */}
+                {searchData && searchData.length > 0 && (
+                  <div className="absolute left-0 right-0 mt-2 bg-white shadow-xl rounded-xl border border-gray-100 z-50 max-h-96 overflow-y-auto">
+                    <div className="p-2">
+                      {searchData.slice(0, 8).map((i) => (
+                        <Link
+                          to={`/product/${i._id}`}
+                          key={i._id}
+                          className="flex items-center gap-3 px-3 py-2 hover:bg-orange-50 rounded-lg transition-colors"
+                          onClick={() => {
+                            setSearchData(null);
+                            setSearchTerm("");
+                            setIsSearchFocused(false);
+                          }}
+                        >
+                          <img
+                            src={i.images?.[0]?.url || productPlaceholderImg}
+                            alt={i.name}
+                            className="w-10 h-10 rounded-lg object-cover"
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = productPlaceholderImg;
+                            }}
+                          />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-gray-800 truncate">{i.name}</p>
+                            <p className="text-xs text-orange-500 font-semibold">${i.discountPrice}</p>
+                          </div>
+                        </Link>
+                      ))}
+                      {searchData.length > 8 && (
+                        <div className="text-center py-2 text-sm text-orange-500 font-medium">
+                          +{searchData.length - 8} more results
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </form>
+            </div>
+
+            {/* Desktop Actions */}
+            <div className="hidden lg:flex items-center gap-1">
+              {/* Wishlist */}
+              <button
+                onClick={() => setOpenWishlist(true)}
+                className="relative p-2 hover:bg-orange-50 rounded-full transition-colors group"
+                aria-label="Wishlist"
+              >
+                <AiOutlineHeart size={22} className="text-gray-600 group-hover:text-orange-500 transition-colors" />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 bg-orange-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 border-2 border-white">
+                    {wishlistCount}
+                  </span>
+                )}
               </button>
 
-              {searchData && searchData.length > 0 && (
-                <div className="absolute left-0 right-0 mt-2 bg-white shadow-lg rounded z-10 max-h-60 overflow-y-auto">
-                  {searchData.map((i) => (
-                    <Link
-                      to={`/product/${i._id}`}
-                      key={i._id}
-                      className="flex items-center px-4 py-2 hover:bg-gray-100"
-                    >
-                      <img
-                        src={
-                          i.images && i.images[0]?.url
-                            ? i.images[0].url
-                            : productPlaceholderImg
-                        }
-                        alt={i.name}
-                        className="w-8 h-8 mr-3 rounded"
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = productPlaceholderImg;
-                        }}
-                      />
-                      <span className="text-gray-800">{i.name}</span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
+              {/* Cart */}
+              <button
+                onClick={() => setOpenCart(true)}
+                className="relative p-2 hover:bg-orange-50 rounded-full transition-colors group"
+                aria-label="Cart"
+              >
+                <RiShoppingCartLine size={22} className="text-gray-600 group-hover:text-orange-500 transition-colors" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 bg-orange-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 border-2 border-white">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
 
-            <span className="h-8 border-l border-gray-300 mx-3"></span>
-            <button onClick={() => setOpenWishlist(true)} className="relative">
-              <AiOutlineHeart
-                size={22}
-                className="text-gray-500 cursor-pointer"
-              />
-              <span className="absolute -top-2 -right-3 bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                {wishlist && wishlist.length > 0 ? wishlist.length : 0}
-              </span>
-            </button>
-
-            <span className="h-8 border-l border-gray-300 mx-3"></span>
-            <button onClick={() => setOpenCart(true)} className="relative">
-              <RiShoppingCartLine size={22} className="text-gray-500" />
-              <span className="absolute -top-2 -right-3 bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                {cart && cart.length > 0 ? cart.length : 0}
-              </span>
-            </button>
-
-            <span className="h-8 border-l border-gray-300 mx-3"></span>
-            <div>
-              {isAuthenticated ? (
-                <Link to="/user/profile">
-                  <img
-                    src={user?.avatar?.url || profilePlaceholderImg}
-                    className="w-7 h-7 rounded-full object-cover border-2 border-gray-500"
-                    alt="profile"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = profilePlaceholderImg;
-                    }}
-                  />
-                </Link>
-              ) : (
-                !isSeller && (
-                  <Link to="/user/login">
-                    <FiUser size={22} className="text-gray-500" />
+              {/* User Profile / Login */}
+              <div className="ml-1">
+                {isAuthenticated ? (
+                  <Link to="/user/profile" className="block">
+                    <img
+                      src={user?.avatar?.url || profilePlaceholderImg}
+                      className="w-9 h-9 rounded-full object-cover border-2 border-gray-200 hover:border-orange-500 transition-colors"
+                      alt="profile"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = profilePlaceholderImg;
+                      }}
+                    />
                   </Link>
-                )
-              )}
+                ) : (
+                  <Link
+                    to="/user/login"
+                    className="flex items-center gap-2 px-3 py-2 text-gray-600 hover:text-orange-500 transition-colors rounded-full hover:bg-orange-50"
+                  >
+                    <FiUser size={20} />
+                    <span className="text-sm font-medium">Login</span>
+                  </Link>
+                )}
+              </div>
+
+              {/* Seller Button */}
+              <Link
+                to={isSeller ? "/seller/dashboard" : "/seller/register"}
+                className="ml-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 shadow-sm hover:shadow-md"
+              >
+                {isSeller ? (
+                  <>
+                    <AiOutlineShop size={16} />
+                    Dashboard
+                  </>
+                ) : (
+                  <>
+                    <BsLightningCharge size={16} />
+                    Sell
+                  </>
+                )}
+              </Link>
             </div>
 
-            <Link
-              to={isSeller ? "/seller/dashboard" : "/seller/register"}
-              className="ml-4 px-4 py-2 bg-orange-500 text-white rounded-sm font-medium hover:bg-gray-800 transition"
+            {/* Mobile Menu Toggle */}
+            <button
+              className="lg:hidden flex items-center text-gray-700 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
             >
-              {isSeller ? "Go Dashboard" : "Become Seller"}
-            </Link>
+              <FiMenu size={26} />
+            </button>
           </div>
-
-          <button
-            className="800px:hidden flex items-center text-gray-700"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open menu"
-          >
-            <FiMenu size={28} />
-          </button>
         </div>
       </div>
 
+      {/* Categories & Navbar - Desktop */}
       <div
-        className={`${
-          active ? "shadow-sm z-10" : ""
-        } transition hidden 800px:flex items-center w-full bg-gray-800 h-[60px]`}
+        className={`hidden lg:flex items-center w-full bg-gray-800 ${active ? 'shadow-md' : ''
+          } transition-shadow duration-300`}
       >
-        <div className="w-[95%] sm:w-11/12 mx-auto flex justify-between items-center h-full px-2">
+        <div className="w-[95%] sm:w-11/12 mx-auto max-w-7xl flex justify-between items-center h-[50px]">
           <div
             ref={categoriesRef}
-            className="relative h-[60px] w-[220px] flex items-center"
+            className="relative h-full"
             style={{ zIndex: 20 }}
           >
             <button
-              className="h-full w-full flex justify-between items-center pl-8 pr-4 bg-orange-500 text-white font-sans text-base font-medium select-none"
+              className="h-full px-6 flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium transition-colors rounded-t-lg"
               onClick={() => setDropDown((prev) => !prev)}
               type="button"
             >
-              <span className="flex items-center">All Categories</span>
-              <IoIosArrowDown
-                size={18}
-                className="ml-2 text-white cursor-pointer"
-              />
+              <span>All Categories</span>
+              {dropDown ? (
+                <IoIosArrowUp size={16} />
+              ) : (
+                <IoIosArrowDown size={16} />
+              )}
             </button>
             {dropDown && (
-              <div className="absolute left-0 top-full w-full">
+              <div className="absolute left-0 top-full min-w-[260px] bg-white shadow-xl rounded-b-lg border-t-2 border-orange-500">
                 <DropDown
                   categoriesData={categoriesData}
                   setDropDown={setDropDown}
@@ -234,133 +309,164 @@ const Header = () => {
         </div>
       </div>
 
+      {/* Mobile Menu */}
       <div
-        className={`fixed inset-0 z-50 bg-black bg-opacity-40 transition-opacity duration-300 ${
-          mobileMenuOpen
+        className={`fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${mobileMenuOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
-        } 800px:hidden`}
+          } lg:hidden`}
         onClick={() => setMobileMenuOpen(false)}
       >
         <div
-          className={`fixed top-0 left-0 h-full w-4/5 max-w-xs bg-white shadow-lg transform transition-transform duration-300 ${
-            mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
+          className={`fixed top-0 left-0 h-full w-[85%] max-w-sm bg-white shadow-2xl transform transition-transform duration-300 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
           onClick={(e) => e.stopPropagation()}
         >
+          {/* Mobile Header */}
           <div className="flex items-center justify-between px-4 py-4 border-b">
-            <img src={logo} alt="Logo" className="h-10" />
+            <img src={logo} alt="Logo" className="h-8" />
             <button
-              className="text-gray-700"
+              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Close menu"
             >
-              <FiX size={28} />
+              <FiX size={24} />
             </button>
           </div>
+
           <div className="p-4 space-y-4 h-[calc(100vh-64px)] overflow-y-auto">
-            <div className="relative" ref={searchRef}>
-              <input
-                type="text"
-                placeholder="Search for products..."
-                value={searchTerm}
-                onChange={handleSearchChange}
-                className="w-full border border-gray-300 rounded-sm py-2 pl-5 pr-12 text-base focus:outline-none focus:border-orange-500"
-              />
-              <button className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
-                <AiOutlineSearch size={20} />
-              </button>
+            {/* Mobile Search */}
+            <form onSubmit={handleSearchSubmit} className="relative" ref={searchRef}>
+              <div className="flex items-center bg-gray-50 rounded-full border border-gray-200">
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  value={searchTerm}
+                  onChange={handleSearchChange}
+                  className="w-full bg-transparent rounded-full py-2 pl-4 pr-12 text-sm focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 bg-orange-500 text-white p-1.5 rounded-full"
+                >
+                  <AiOutlineSearch size={16} />
+                </button>
+              </div>
 
               {searchData && searchData.length > 0 && (
-                <div className="absolute left-0 right-0 mt-2 bg-white shadow-lg rounded-sm z-10 max-h-60 overflow-y-auto">
-                  {searchData.map((i) => (
+                <div className="absolute left-0 right-0 mt-2 bg-white shadow-xl rounded-xl border border-gray-100 z-50 max-h-60 overflow-y-auto">
+                  {searchData.slice(0, 5).map((i) => (
                     <Link
                       to={`/product/${i._id}`}
                       key={i._id}
-                      className="flex items-center px-4 py-2 hover:bg-gray-100"
-                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-3 px-3 py-2 hover:bg-orange-50"
+                      onClick={() => {
+                        setSearchData(null);
+                        setSearchTerm("");
+                        setMobileMenuOpen(false);
+                      }}
                     >
                       <img
-                        src={
-                          i.image_Url && i.image_Url[0]?.url
-                            ? i.image_Url[0].url
-                            : productPlaceholderImg
-                        }
+                        src={i.images?.[0]?.url || productPlaceholderImg}
                         alt={i.name}
-                        className="w-8 h-8 mr-3 rounded"
+                        className="w-8 h-8 rounded object-cover"
                         onError={(e) => {
                           e.target.onerror = null;
                           e.target.src = productPlaceholderImg;
                         }}
                       />
-                      <span className="text-gray-800">{i.name}</span>
+                      <span className="text-sm truncate">{i.name}</span>
                     </Link>
                   ))}
                 </div>
               )}
-            </div>
+            </form>
 
-            <div className="flex items-center gap-6">
+            {/* Mobile Actions */}
+            <div className="flex items-center justify-between py-2 border-t border-gray-100">
               <button
                 onClick={() => {
                   setOpenWishlist(true);
                   setMobileMenuOpen(false);
                 }}
-                className="relative"
+                className="flex items-center gap-2 p-2 hover:bg-orange-50 rounded-lg transition-colors flex-1 justify-center"
               >
-                <AiOutlineHeart size={22} className="text-gray-500" />
-                <span className="absolute -top-2 -right-3 bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                  {wishlist && wishlist.length > 0 ? wishlist.length : 0}
-                </span>
+                <AiOutlineHeart size={20} className="text-gray-600" />
+                <span className="text-sm font-medium">Wishlist</span>
+                {wishlistCount > 0 && (
+                  <span className="bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                    {wishlistCount}
+                  </span>
+                )}
               </button>
               <button
                 onClick={() => {
                   setOpenCart(true);
                   setMobileMenuOpen(false);
                 }}
-                className="relative"
+                className="flex items-center gap-2 p-2 hover:bg-orange-50 rounded-lg transition-colors flex-1 justify-center border-l border-gray-100"
               >
-                <RiShoppingCartLine size={22} className="text-gray-500" />
-                <span className="absolute -top-2 -right-3 bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                  {cart && cart.length > 0 ? cart.length : 0}
-                </span>
-              </button>
-              <div>
-                {isAuthenticated ? (
-                  <Link
-                    to="/user/profile"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <img
-                      src={user?.avatar?.url || profilePlaceholderImg}
-                      className="w-7 h-7 rounded-full object-cover border-2 border-gray-500"
-                      alt="profile"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = profilePlaceholderImg;
-                      }}
-                    />
-                  </Link>
-                ) : (
-                  <Link
-                    to="/user/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <FiUser size={22} className="text-gray-500" />
-                  </Link>
+                <RiShoppingCartLine size={20} className="text-gray-600" />
+                <span className="text-sm font-medium">Cart</span>
+                {cartCount > 0 && (
+                  <span className="bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                    {cartCount}
+                  </span>
                 )}
-              </div>
-              <Link
-                to="/seller/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block mt-4 p-2 bg-orange-500 text-white rounded-sm font-medium text-center hover:bg-gray-800 transition"
-              >
-                Become Seller
-              </Link>
+              </button>
             </div>
 
-            <div className="mt-6">
-              <div className="rounded-sm bg-gray-800 py-2">
+            {/* User Section */}
+            <div className="py-2 border-t border-gray-100">
+              {isAuthenticated ? (
+                <Link
+                  to="/user/profile"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors"
+                >
+                  <img
+                    src={user?.avatar?.url || profilePlaceholderImg}
+                    className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
+                    alt="profile"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = profilePlaceholderImg;
+                    }}
+                  />
+                  <div>
+                    <p className="text-sm font-medium text-gray-800">{user?.name || 'User'}</p>
+                    <p className="text-xs text-gray-500">View Profile</p>
+                  </div>
+                </Link>
+              ) : (
+                <Link
+                  to="/user/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors"
+                >
+                  <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                    <FiUser size={20} className="text-gray-500" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-gray-800">Login</p>
+                    <p className="text-xs text-gray-500">Access your account</p>
+                  </div>
+                </Link>
+              )}
+            </div>
+
+            {/* Seller Link */}
+            <Link
+              to={isSeller ? "/seller/dashboard" : "/seller/register"}
+              onClick={() => setMobileMenuOpen(false)}
+              className="block w-full p-3 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-medium text-center transition-colors"
+            >
+              {isSeller ? "Go to Dashboard" : "Become a Seller"}
+            </Link>
+
+            {/* Mobile Navbar */}
+            <div className="pt-2 border-t border-gray-100">
+              <div className="bg-gray-50 rounded-xl p-2">
                 <Navbar />
               </div>
             </div>
@@ -368,6 +474,7 @@ const Header = () => {
         </div>
       </div>
 
+      {/* Cart & Wishlist Overlays */}
       {openCart && <Cart setOpenCart={setOpenCart} />}
       {openWishlist && <Wishlist setOpenWishlist={setOpenWishlist} />}
     </>

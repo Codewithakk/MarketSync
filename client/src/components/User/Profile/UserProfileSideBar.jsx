@@ -59,14 +59,12 @@ const UserSideBar = ({ setActive, active }) => {
             >
               <Icon
                 size={20}
-                className={`flex-shrink-0 ${
-                  isActive ? "text-gray-800" : "text-gray-500"
-                }`}
+                className={`flex-shrink-0 ${isActive ? "text-gray-800" : "text-gray-500"
+                  }`}
               />
               <span
-                className={`text-sm lg:text-base ${
-                  isActive ? "text-gray-800" : "text-gray-500"
-                }`}
+                className={`text-sm lg:text-base ${isActive ? "text-gray-800" : "text-gray-500"
+                  }`}
               >
                 {item.label}
               </span>
@@ -86,14 +84,12 @@ const UserSideBar = ({ setActive, active }) => {
           >
             <MdOutlineAdminPanelSettings
               size={20}
-              className={`flex-shrink-0 ${
-                active === 8 ? "text-gray-800" : "text-gray-500"
-              }`}
+              className={`flex-shrink-0 ${active === 8 ? "text-gray-800" : "text-gray-500"
+                }`}
             />
             <span
-              className={`text-sm lg:text-base ${
-                active === 8 ? "text-gray-800" : "text-gray-500"
-              }`}
+              className={`text-sm lg:text-base ${active === 8 ? "text-gray-800" : "text-gray-500"
+                }`}
             >
               Admin Dashboard
             </span>
@@ -111,14 +107,12 @@ const UserSideBar = ({ setActive, active }) => {
         >
           <AiOutlineLogin
             size={20}
-            className={`flex-shrink-0 ${
-              active === 9 ? "text-gray-800" : "text-gray-500"
-            }`}
+            className={`flex-shrink-0 ${active === 9 ? "text-gray-800" : "text-gray-500"
+              }`}
           />
           <span
-            className={`text-sm lg:text-base ${
-              active === 9 ? "text-gray-800" : "text-gray-500"
-            }`}
+            className={`text-sm lg:text-base ${active === 9 ? "text-gray-800" : "text-gray-500"
+              }`}
           >
             Log out
           </span>

@@ -34,9 +34,8 @@ const EventCard = ({ active, data }) => {
 
   return (
     <div
-      className={`relative rounded-sm overflow-hidden shadow-[0_0_20px_rgba(0,0,0,0.05)] ${
-        active ? "border-2 border-gray-300" : "mb-10 border-2"
-      }`}
+      className={`relative rounded-sm overflow-hidden shadow-[0_0_20px_rgba(0,0,0,0.05)] ${active ? "border-2 border-gray-300" : "mb-10 border-2"
+        }`}
     >
       <span className="absolute top-5 left-5 bg-orange-500 text-white text-xs font-semibold px-3 py-1 rounded-sm z-10 shadow">
         🎉 Event of The Day
@@ -67,11 +66,11 @@ const EventCard = ({ active, data }) => {
               <div className="flex gap-2 items-end">
                 {data.originalPrice && (
                   <span className="text-sm text-gray-400 line-through">
-                    ${data.originalPrice}
+                    Rs.{data.originalPrice}
                   </span>
                 )}
                 <span className="text-xl font-bold text-orange-500">
-                  ${data.discountPrice}
+                  Rs.{data.discountPrice}
                 </span>
               </div>
               <span className="text-sm text-green-600 font-semibold">

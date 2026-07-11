@@ -143,7 +143,7 @@ const UserDashboardOrderDetails = () => {
                     {item.name}
                   </h5>
                   <p className="text-gray-600">
-                    US${item.discountPrice} × {item.qty}
+                    Rs.{item.discountPrice} × {item.qty}
                   </p>
                 </div>
                 {!item.isReviewed && data?.status === "Delivered" ? (
@@ -183,7 +183,7 @@ const UserDashboardOrderDetails = () => {
                     {selectedItem?.name}
                   </div>
                   <div className="text-base text-gray-600">
-                    US${selectedItem?.discountPrice} x {selectedItem?.qty}
+                    Rs.{selectedItem?.discountPrice} x {selectedItem?.qty}
                   </div>
                 </div>
               </div>
@@ -272,7 +272,7 @@ const UserDashboardOrderDetails = () => {
               <span className="font-semibold text-orange-600">
                 {data?.paymentInfo?.status
                   ? data.paymentInfo.status.charAt(0).toUpperCase() +
-                    data.paymentInfo.status.slice(1)
+                  data.paymentInfo.status.slice(1)
                   : "Not Paid"}
               </span>
             </p>

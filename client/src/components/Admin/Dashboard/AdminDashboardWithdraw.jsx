@@ -100,17 +100,16 @@ const AdminDashboardWithdraw = () => {
                   <div>
                     <p className="text-sm font-medium text-gray-800">Amount</p>
                     <p className="text-sm text-gray-600 font-semibold">
-                      US$ {withdraw.amount}
+                      Rs. {withdraw.amount}
                     </p>
                   </div>
                   <div>
                     <p className="text-sm font-medium text-gray-800">Status</p>
                     <p
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        withdraw.status === "succeed"
+                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${withdraw.status === "succeed"
                           ? "bg-green-100 text-green-800"
                           : "bg-gray-100 text-gray-800"
-                      }`}
+                        }`}
                     >
                       {withdraw.status.charAt(0).toUpperCase() +
                         withdraw.status.slice(1)}
@@ -229,15 +228,14 @@ const AdminDashboardWithdraw = () => {
                     {withdraw.seller?._id || "-"}
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-900">
-                    US$ {withdraw.amount}
+                    Rs. {withdraw.amount}
                   </td>
                   <td className="px-4 py-3 text-sm text-center align-middle">
                     <span
-                      className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${
-                        withdraw.status === "succeed"
+                      className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${withdraw.status === "succeed"
                           ? "bg-green-100 text-green-800"
                           : "bg-gray-100 text-gray-800"
-                      }`}
+                        }`}
                     >
                       {withdraw.status.charAt(0).toUpperCase() +
                         withdraw.status.slice(1)}

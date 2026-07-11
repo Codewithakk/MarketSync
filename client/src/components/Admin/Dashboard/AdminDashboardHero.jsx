@@ -51,7 +51,7 @@ const AdminDashboardHero = () => {
             </div>
           </div>
           <p className="text-xl sm:text-2xl font-bold text-gray-900 pl-1">
-            ${adminBalance || "0.00"}
+            Rs.{adminBalance || "0.00"}
           </p>
         </div>
         <div className="shadow-[0_0_20px_rgba(0,0,0,0.05)] rounded-sm p-4 sm:p-5 space-y-4">
@@ -123,12 +123,11 @@ const AdminDashboardHero = () => {
                   <div>
                     <p className="text-sm font-medium text-gray-800">Status</p>
                     <p
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
-                        order.status === "Refund Success"
+                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${order.status === "Delivered" ||
+                          order.status === "Refund Success"
                           ? "bg-green-100 text-green-800"
                           : "bg-gray-100 text-gray-800"
-                      }`}
+                        }`}
                     >
                       {order.status}
                     </p>
@@ -153,7 +152,7 @@ const AdminDashboardHero = () => {
                 <div>
                   <p className="text-sm font-medium text-gray-800">Total</p>
                   <p className="text-sm text-gray-600 font-semibold">
-                    US$ {order.totalPrice}
+                    Rs. {order.totalPrice}
                   </p>
                 </div>
               </div>
@@ -231,12 +230,11 @@ const AdminDashboardHero = () => {
                   </td>
                   <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
                     <span
-                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        order.status === "Delivered" ||
-                        order.status === "Refund Success"
+                      className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${order.status === "Delivered" ||
+                          order.status === "Refund Success"
                           ? "bg-green-100 text-green-800"
                           : "bg-gray-100 text-gray-800"
-                      }`}
+                        }`}
                     >
                       {order.status}
                     </span>
@@ -244,7 +242,7 @@ const AdminDashboardHero = () => {
                   <td className="px-4 lg:px-6 py-3 text-sm text-gray-900 max-w-xs truncate">
                     {order.cart.reduce((acc, item) => acc + item.qty, 0)}
                   </td>
-                  <td className="px-4 py-2 text-sm">US$ {order.totalPrice}</td>
+                  <td className="px-4 py-2 text-sm">Rs. {order.totalPrice}</td>
                   <td className="px-4 py-2">{order.createdAt.slice(0, 10)}</td>
                 </tr>
               ))
@@ -263,11 +261,10 @@ const AdminDashboardHero = () => {
             {Array.from({ length: totalPages }, (_, i) => (
               <button
                 key={i + 1}
-                className={`px-2 py-1 rounded-sm border text-xs mx-0.5 ${
-                  page === i + 1
+                className={`px-2 py-1 rounded-sm border text-xs mx-0.5 ${page === i + 1
                     ? "bg-orange-500 text-white hover:bg-gray-800"
                     : "bg-gray-50 text-gray-700 hover:bg-gray-100"
-                }`}
+                  }`}
                 onClick={() => setPage(i + 1)}
               >
                 {i + 1}

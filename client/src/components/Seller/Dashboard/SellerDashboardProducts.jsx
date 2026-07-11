@@ -73,10 +73,10 @@ const SellerDashboardProducts = () => {
                     <p className="text-sm font-medium text-gray-800">Price</p>
                     <p className="text-sm text-gray-600">
                       {product.discountPrice
-                        ? `$${product.discountPrice}`
+                        ? `Rs.${product.discountPrice}`
                         : product.originalPrice
-                        ? `$${product.originalPrice}`
-                        : "-"}
+                          ? `Rs.${product.originalPrice}`
+                          : "-"}
                     </p>
                   </div>
                 </div>
@@ -162,10 +162,10 @@ const SellerDashboardProducts = () => {
                   </td>
                   <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
                     {product.discountPrice
-                      ? `$${product.discountPrice}`
+                      ? `Rs.${product.discountPrice}`
                       : product.originalPrice
-                      ? `$${product.originalPrice}`
-                      : "-"}
+                        ? `Rs.${product.originalPrice}`
+                        : "-"}
                   </td>
                   <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
                     {product.stock}

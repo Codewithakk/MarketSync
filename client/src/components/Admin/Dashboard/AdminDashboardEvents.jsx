@@ -60,7 +60,7 @@ const AdminDashboardEvents = () => {
                   <div>
                     <p className="text-sm font-medium text-gray-800">Price</p>
                     <p className="text-sm text-gray-600">
-                      US$ {product.discountPrice}
+                      Rs. {product.discountPrice}
                     </p>
                   </div>
                 </div>
@@ -176,7 +176,7 @@ const AdminDashboardEvents = () => {
                     {product.name}
                   </td>
                   <td className="px-4 lg:px-6 py-3 text-sm text-gray-900">
-                    US$ {product.discountPrice}
+                    Rs. {product.discountPrice}
                   </td>
                   <td className="px-4 lg:px-6 py-3 text-sm font-semibold text-gray-900">
                     {product.stock}
@@ -211,11 +211,10 @@ const AdminDashboardEvents = () => {
             {Array.from({ length: totalPages }, (_, i) => (
               <button
                 key={i + 1}
-                className={`px-2 py-1 rounded-sm border text-xs mx-0.5 ${
-                  page === i + 1
-                    ? "bg-orange-500 text-white hover:bg-gray-800"
-                    : "bg-gray-50 text-gray-700 hover:bg-gray-100"
-                }`}
+                className={`px-2 py-1 rounded-sm border text-xs mx-0.5 ${page === i + 1
+                  ? "bg-orange-500 text-white hover:bg-gray-800"
+                  : "bg-gray-50 text-gray-700 hover:bg-gray-100"
+                  }`}
                 onClick={() => setPage(i + 1)}
               >
                 {i + 1}
