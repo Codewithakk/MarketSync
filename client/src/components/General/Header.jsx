@@ -11,7 +11,7 @@ import { categoriesData } from "../../static/data";
 import { RiShoppingCartLine } from "react-icons/ri";
 import { FiMenu, FiX, FiUser } from "react-icons/fi";
 import { AiOutlineHeart, AiOutlineSearch, AiOutlineShop } from "react-icons/ai";
-import { BsLightningCharge } from "react-icons/bs";
+import { BsLightningCharge, BsTruck } from "react-icons/bs";
 import Navbar from "./Navbar";
 import Cart from "../General/Cart";
 import DropDown from "./DropDown";
@@ -29,6 +29,8 @@ const Header = () => {
   const [openWishlist, setOpenWishlist] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [trackingNumber, setTrackingNumber] = useState("");
+  const [showTracking, setShowTracking] = useState(false);
   const { cart } = useSelector((state) => state.cart);
   const { isSeller } = useSelector((state) => state.seller);
   const { wishlist } = useSelector((state) => state.wishlist);
@@ -57,6 +59,19 @@ const Header = () => {
       navigate(`/products?search=${searchTerm}`);
       setSearchData(null);
       setSearchTerm("");
+    }
+  };
+
+  const handleTrackingSubmit = (e) => {
+    e.preventDefault();
+    if (trackingNumber.trim()) {
+      // Open external tracking site with tracking number
+      window.open(
+        `https://trackfleet00.netlify.app/?tracking=${trackingNumber.trim()}`,
+        '_blank'
+      );
+      setTrackingNumber("");
+      setShowTracking(false);
     }
   };
 
@@ -188,6 +203,68 @@ const Header = () => {
 
             {/* Desktop Actions */}
             <div className="hidden lg:flex items-center gap-1">
+              {/* Shipment Tracking - Always Visible */}
+              <div className="relative">
+                <button
+                  onClick={() => setShowTracking(!showTracking)}
+                  className="flex items-center gap-2 px-4 py-2 bg-orange-50 hover:bg-orange-100 text-orange-600 hover:text-orange-700 rounded-full transition-colors border border-orange-200"
+                  aria-label="Track Shipment"
+                >
+                  <BsTruck size={18} />
+                  <span className="text-sm font-medium">Track Order</span>
+                </button>
+
+                {/* Tracking Input Popup */}
+                {showTracking && (
+                  <div className="absolute right-0 top-full mt-2 bg-white shadow-xl rounded-xl border border-gray-200 p-4 w-80 z-50">
+                    <form onSubmit={handleTrackingSubmit} className="flex flex-col gap-3">
+                      <div>
+                        <h4 className="text-sm font-semibold text-gray-800 mb-1">
+                          Track Your Shipment
+                        </h4>
+                        <p className="text-xs text-gray-500">
+                          Enter your tracking number to get real-time updates
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          placeholder="Enter tracking number"
+                          value={trackingNumber}
+                          onChange={(e) => setTrackingNumber(e.target.value)}
+                          className="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+                          autoFocus
+                        />
+                        <button
+                          type="submit"
+                          className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
+                        >
+                          Track
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between mt-1">
+                        <a
+                          href="https://trackfleet00.netlify.app/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-orange-500 hover:text-orange-600 hover:underline"
+                          onClick={() => setShowTracking(false)}
+                        >
+                          Track multiple shipments →
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => setShowTracking(false)}
+                          className="text-xs text-gray-400 hover:text-gray-600"
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                )}
+              </div>
+
               {/* Wishlist */}
               <button
                 onClick={() => setOpenWishlist(true)}
@@ -312,8 +389,8 @@ const Header = () => {
       {/* Mobile Menu */}
       <div
         className={`fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${mobileMenuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
+          ? "opacity-100 pointer-events-auto"
+          : "opacity-0 pointer-events-none"
           } lg:hidden`}
         onClick={() => setMobileMenuOpen(false)}
       >
@@ -382,14 +459,28 @@ const Header = () => {
               )}
             </form>
 
-            {/* Mobile Actions */}
-            <div className="flex items-center justify-between py-2 border-t border-gray-100">
+            {/* Mobile Actions - Added Tracking Here */}
+            <div className="grid grid-cols-2 gap-2 py-2 border-t border-gray-100">
+              {/* Mobile Tracking Button - Full Width */}
+              <div className="col-span-2">
+                <a
+                  href="https://trackfleet00.netlify.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full p-3 bg-orange-50 hover:bg-orange-100 text-orange-600 rounded-xl transition-colors border border-orange-200"
+                >
+                  <BsTruck size={20} />
+                  <span className="text-sm font-medium">Track Your Order</span>
+                </a>
+              </div>
+
               <button
                 onClick={() => {
                   setOpenWishlist(true);
                   setMobileMenuOpen(false);
                 }}
-                className="flex items-center gap-2 p-2 hover:bg-orange-50 rounded-lg transition-colors flex-1 justify-center"
+                className="flex items-center justify-center gap-2 p-3 hover:bg-orange-50 rounded-xl transition-colors border border-gray-100"
               >
                 <AiOutlineHeart size={20} className="text-gray-600" />
                 <span className="text-sm font-medium">Wishlist</span>
@@ -404,7 +495,7 @@ const Header = () => {
                   setOpenCart(true);
                   setMobileMenuOpen(false);
                 }}
-                className="flex items-center gap-2 p-2 hover:bg-orange-50 rounded-lg transition-colors flex-1 justify-center border-l border-gray-100"
+                className="flex items-center justify-center gap-2 p-3 hover:bg-orange-50 rounded-xl transition-colors border border-gray-100"
               >
                 <RiShoppingCartLine size={20} className="text-gray-600" />
                 <span className="text-sm font-medium">Cart</span>

@@ -7,6 +7,7 @@ import {
   AiFillLinkedin,
   AiFillPinterest,
 } from "react-icons/ai";
+import { BsTruck } from "react-icons/bs";
 
 const Footer = () => {
   return (
@@ -67,6 +68,18 @@ const Footer = () => {
                 </Link>
               </li>
             ))}
+            {/* Added Shipment Tracking Link */}
+            <li>
+              <a
+                href="https://trackfleet00.netlify.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-300 hover:text-orange-500 transition text-base flex items-center gap-2"
+              >
+                <BsTruck size={16} />
+                Track Your Shipment
+              </a>
+            </li>
           </ul>
         </div>
         <div>
@@ -114,6 +127,41 @@ const Footer = () => {
               Subscribe
             </button>
           </form>
+
+          {/* Added Quick Tracking Section */}
+          <div className="mt-6 pt-6 border-t border-gray-700">
+            <h3 className="text-sm font-semibold mb-3 tracking-wide text-gray-300">
+              TRACK YOUR ORDER
+            </h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const trackingInput = e.target.elements.trackingNumber;
+                if (trackingInput.value.trim()) {
+                  window.open(
+                    `https://trackfleet00.netlify.app/?tracking=${trackingInput.value.trim()}`,
+                    '_blank'
+                  );
+                  trackingInput.value = '';
+                }
+              }}
+              className="flex flex-col gap-2"
+            >
+              <input
+                type="text"
+                name="trackingNumber"
+                placeholder="Enter tracking number"
+                className="w-full px-3 py-2 rounded bg-transparent border border-gray-500 text-gray-200 placeholder-gray-400 focus:outline-none focus:border-orange-500 text-sm"
+              />
+              <button
+                type="submit"
+                className="w-full flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 transition text-white font-medium py-2 rounded text-sm"
+              >
+                <BsTruck size={16} />
+                Track Now
+              </button>
+            </form>
+          </div>
         </div>
       </div>
       <div className="border-t border-gray-700 py-6 bg-[#23262a]">
