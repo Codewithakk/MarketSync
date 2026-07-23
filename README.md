@@ -138,19 +138,3 @@ node index.js
 ```
 
 ---
-
-## Live Demo (Optional)
-
-- 🌐 Website: [buyno.vercel.app](https://buyno.vercel.app)
-- 📹 Live Demo Video: [Watch Now](https://youtu.be/D1QOLKhh91c?si=k1ObHGC1AQllqTVZ)
-- ⭐ GitHub: [github.com/ahadalireach/buyno](https://github.com/ahadalireach/buyno)
-
----
-
-## Contact
-
-For any questions, feedback, or collaboration opportunities, reach out at [ahadali.reach@gmail.com](mailto:ahadali.reach@gmail.com)
-
----
-
-> Built with 💻, ☕, and ❤️ by Ahad Ali
